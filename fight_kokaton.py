@@ -142,8 +142,7 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
-# 演習1.スコアを表示
-class Score:
+class Score:  # 演習1.スコアを表示
     """
     スコアに関するクラス
     """
@@ -158,6 +157,32 @@ class Score:
         screen.blit(self.img, [100, HEIGHT - 50])
 
 
+class Explosion:  # 演習3.爆発エフェクト
+    """
+    爆発エフェクトに関するクラス
+    """
+
+    def __init__(self, xy: tuple[int, int]):
+        self.imgs = [
+            pg.transform.rotozoom(pg.image.load("fig/explosion.gif"), 0, 1.5),
+            pg.transform.rotozoom(
+                pg.transform.flip(pg.image.load("fig/explosion.gif"), True, True),
+                0,
+                1.5,
+            ),
+        ]
+        self.rct = self.imgs[0].get_rect()
+        self.rct.center = xy
+        self.life = 20
+        self.index = 0
+
+    def update(self, screen: pg.Surface):
+        if self.life > 0:
+            screen.blit(self.imgs[self.index], self.rct)
+            self.index = (self.index + 1) % len(self.imgs)
+            self.life -= 1
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -166,6 +191,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
     multibeam: list[Beam | None] = []
+    explosions: list[Explosion] = []
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -198,6 +224,7 @@ def main():
                     bird.change_img(6, screen)
                     multibeam[bi] = None
                     bombs[bj] = None
+                    explosions.append(Explosion(bomb.rct.center))
                     score.score += 1
                     break
 
@@ -217,6 +244,11 @@ def main():
 
         for bomb in bombs:
             bomb.update(screen)
+
+        for explosion in explosions:
+            explosion.update(screen)
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
+
         score.update(screen)
         pg.display.update()
         tmr += 1
