@@ -188,7 +188,8 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
+    colors = [(255, 0, 0), (0, 0, 255), (0, 255, 0), (255, 255, 0), (255, 0, 255)]  # 演習5.爆弾に色付ける
+    bombs = [Bomb(colors[i], 10) for i in range(NUM_OF_BOMBS)]
     score = Score()
     multibeam: list[Beam | None] = []
     explosions: list[Explosion] = []
