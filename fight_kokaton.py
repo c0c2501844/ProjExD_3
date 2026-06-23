@@ -142,7 +142,8 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
-class Score:  # 演習1.スコアを表示
+# 演習1.スコアを表示
+class Score:
     """
     スコアに関するクラス
     """
@@ -157,7 +158,8 @@ class Score:  # 演習1.スコアを表示
         screen.blit(self.img, [100, HEIGHT - 50])
 
 
-class Explosion:  # 演習3.爆発エフェクト
+# 演習3.爆発エフェクト
+class Explosion:
     """
     爆発エフェクトに関するクラス
     """
