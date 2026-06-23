@@ -142,6 +142,7 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
+# 演習1.スコアを表示
 class Score:
     """
     スコアに関するクラス
@@ -164,7 +165,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     score = Score()
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    multibeam: list[Beam | None] = []
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -173,7 +174,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)
+                multibeam.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
 
         for bomb in bombs:
@@ -187,23 +188,33 @@ def main():
                 time.sleep(1)
                 return
 
-        for i, bomb in enumerate(bombs):
-            if beam is not None:
+        for bi, beam in enumerate(multibeam):
+            if beam is None:
+                continue
+            for bj, bomb in enumerate(bombs):
+                if bomb is None:
+                    continue
                 if beam.rct.colliderect(bomb.rct):
                     bird.change_img(6, screen)
-                    beam = None
-                    bombs[i] = None
-                    score.score += 1  # スコアを1点加算
-                    score.img = score.fonto.render(f"Score: {score.score}", True, score.color)
+                    multibeam[bi] = None
+                    bombs[bj] = None
+                    score.score += 1
+                    break
 
         bombs = [bomb for bomb in bombs if bomb is not None]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
+
+        next_beams = []
+        for beam in multibeam:
+            if beam is None:
+                continue
             beam.update(screen)
-            if check_bound(beam.rct) != (True, True):
-                beam = None
+            if check_bound(beam.rct) == (True, True):
+                next_beams.append(beam)
+        multibeam = next_beams
+
         for bomb in bombs:
             bomb.update(screen)
         score.update(screen)
